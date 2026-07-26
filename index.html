@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff7f2a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DuoDogGO" />
+  <title>DuoDogGO</title>
+  <style>
+    :root{
+      --orange:#ff7f2a; --green:#6b9d4f; --brown:#3d261a; --cream:#fff6e7;
+      --bg:#f6f3ee; --card:#fff; --muted:#757575; --line:#ece6de;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;background:var(--bg);color:var(--brown)}
+    button,input{font:inherit}
+    .app{max-width:540px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+    .top{padding:calc(16px + env(safe-area-inset-top)) 18px 8px;background:linear-gradient(180deg,var(--cream),transparent)}
+    .brand{font-size:28px;font-weight:900;letter-spacing:-.5px}
+    .hero{margin:12px 16px;padding:22px;border-radius:26px;background:var(--cream);box-shadow:0 10px 30px rgba(61,38,26,.06)}
+    .hero h1{margin:0 0 8px;font-size:30px;line-height:1.05}
+    .muted{color:var(--muted)}
+    .dog-icon{font-size:62px}
+    .progress{height:12px;background:#e9e3db;border-radius:999px;overflow:hidden}
+    .progress>div{height:100%;background:var(--green);width:0;transition:.3s}
+    .btn{border:0;border-radius:18px;padding:15px 18px;font-weight:800;width:100%;background:var(--orange);color:#fff}
+    .btn.secondary{background:#fff;color:var(--brown);border:1px solid var(--line)}
+    .section{padding:0 16px 18px}
+    .section h2{font-size:22px;margin:12px 0}
+    .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:0 8px 24px rgba(61,38,26,.05)}
+    .lesson-row{display:flex;gap:14px;align-items:center;cursor:pointer}
+    .lesson-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff0e5;font-size:24px;flex:0 0 auto}
+    .lesson-row .title{font-weight:800}
+    .lesson-row .sub{font-size:14px;color:var(--muted);margin-top:3px}
+    .check{margin-left:auto;font-size:22px}
+    .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(540px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+    .tab{border:0;background:none;padding:6px;font-size:12px;color:#777}
+    .tab b{display:block;font-size:20px;margin-bottom:2px}
+    .tab.active{color:var(--orange)}
+    .screen{display:none}.screen.active{display:block}
+    .form{display:grid;gap:12px}
+    .field{display:grid;gap:6px}
+    .field label{font-weight:700}
+    .field input{padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff}
+    .pill{display:inline-flex;align-items:center;gap:6px;background:#f0f7eb;color:var(--green);padding:8px 10px;border-radius:999px;font-size:13px;font-weight:700}
+    ol{padding-left:22px} li{margin-bottom:10px;line-height:1.45}
+    .tip{background:#fff1e7;border-radius:18px;padding:16px}
+    .back{border:0;background:none;font-size:18px;font-weight:800;color:var(--orange);padding:0}
+    .badge-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .badge{text-align:center;min-height:150px;display:grid;place-items:center}
+    .badge .icon{font-size:44px}
+    .lock{opacity:.45}
+    .welcome{min-height:100vh;display:grid;place-items:center;padding:26px;background:var(--cream)}
+    .welcome-box{text-align:center;max-width:390px}
+    .welcome .logo{font-size:88px}
+    .welcome h1{font-size:42px;margin:10px 0 6px}
+    @media (min-width:700px){body{padding-top:20px}.app{border-radius:26px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.12)}}
+  </style>
+</head>
+<body>
+<div id="welcome" class="welcome">
+  <div class="welcome-box">
+    <div class="logo">🐶</div>
+    <h1>DuoDogGO</h1>
+    <p class="muted">Дрессировка собак шаг за шагом</p>
+    <button class="btn" onclick="openProfile()">Начать обучение</button>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <div class="top"><div class="brand">DuoDogGO</div></div>
+
+  <section id="home" class="screen active">
+    <div class="hero">
+      <div class="dog-icon">🐕</div>
+      <h1>Сегодня тренируем <span id="dogNameHome">вашу собаку</span></h1>
+      <p class="muted">Короткое занятие на 5–10 минут</p>
+      <div class="progress"><div id="progressBar"></div></div>
+      <p class="muted"><span id="progressText">0%</span> курса выполнено</p>
+      <button class="btn" onclick="openNextLesson()">Продолжить обучение</button>
+    </div>
+    <div class="section">
+      <h2>Следующий урок</h2>
+      <div id="nextLessonCard" class="card"></div>
+    </div>
+  </section>
+
+  <section id="lessons" class="screen">
+    <div class="section">
+      <h2>Уроки</h2>
+      <div id="lessonList"></div>
+    </div>
+  </section>
+
+  <section id="achievements" class="screen">
+    <div class="section">
+      <h2>Достижения</h2>
+      <div id="badgeGrid" class="badge-grid"></div>
+    </div>
+  </section>
+
+  <section id="profile" class="screen">
+    <div class="section">
+      <h2>Профиль собаки</h2>
+      <div class="card form">
+        <div class="field"><label>Кличка</label><input id="nameInput" placeholder="Например, Боня"></div>
+        <div class="field"><label>Порода</label><input id="breedInput" placeholder="Например, лабрадор"></div>
+        <div class="field"><label>Возраст</label><input id="ageInput" placeholder="Например, 8 месяцев"></div>
+        <button class="btn" onclick="saveProfile()">Сохранить</button>
+      </div>
+      <button class="btn secondary" onclick="resetProgress()">Сбросить прогресс</button>
+    </div>
+  </section>
+
+  <section id="lessonDetail" class="screen">
+    <div class="section">
+      <button class="back" onclick="showScreen('lessons')">← Назад</button>
+      <div id="lessonContent"></div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-screen="home" onclick="showScreen('home')"><b>⌂</b>Главная</button>
+    <button class="tab" data-screen="lessons" onclick="showScreen('lessons')"><b>📖</b>Уроки</button>
+    <button class="tab" data-screen="achievements" onclick="showScreen('achievements')"><b>🏅</b>Награды</button>
+    <button class="tab" data-screen="profile" onclick="showScreen('profile')"><b>👤</b>Профиль</button>
+  </nav>
+</div>
+
+<script>
+const lessons = [
+{
+id:1,title:"Реакция на кличку",sub:"Учимся смотреть на хозяина",icon:"👀",duration:"5–7 минут",
+goal:"Научить собаку после своей клички сразу смотреть на хозяина.",
+equipment:["Небольшие кусочки лакомства","Спокойное место без отвлекающих факторов"],
+steps:[
+"Возьмите лакомство и держите его возле своего лица.",
+"Спокойно произнесите кличку собаки один раз.",
+"Как только собака посмотрит вам в глаза, сразу похвалите её и дайте лакомство.",
+"Повторите упражнение 5–10 раз.",
+"Постепенно опускайте руку с лакомством ниже, чтобы собака училась смотреть именно на вас."
+],
+mistakes:[
+"Давать лакомство, когда собака смотрит на руку, а не в глаза хозяину.",
+"Повторять кличку несколько раз подряд.",
+"Поощрять собаку, когда она прыгает, крутится или слишком возбуждена."
+],
+tip:"Лакомство должно быть наградой за взгляд на вас, а не приманкой, на которую собака смотрит всё упражнение.",
+homework:"Сделайте 5 коротких подходов по 5 повторений в течение дня.",
+badge:"Первый контакт"
+},
+{id:2,title:"Команда «Ко мне»",sub:"Учимся возвращаться к хозяину",icon:"🐕‍🦺",duration:"5–10 минут",goal:"Научить собаку охотно подходить к хозяину по команде.",equipment:["Лакомство","Длинный поводок"],steps:["Материал урока будет добавлен вместе с вашей профессиональной методикой."],mistakes:["Не зовите собаку, если после подхода её ждёт что-то неприятное."],tip:"Команда «Ко мне» всегда должна означать что-то хорошее.",homework:"Пока не назначено.",badge:"Возвращаюсь к хозяину"},
+{id:3,title:"Команда «Фу»",sub:"Останавливаем нежелательное действие",icon:"✋",duration:"5–10 минут",goal:"Научить собаку прекращать нежелательное действие по команде.",equipment:["Лакомство","Безопасный предмет"],steps:["Материал урока будет добавлен вместе с вашей профессиональной методикой."],mistakes:["Не повторяйте команду много раз подряд."],tip:"После запрета покажите собаке, что ей можно сделать вместо этого.",homework:"Пока не назначено.",badge:"Вежливая собака"},
+{id:4,title:"Команда «Сидеть»",sub:"Базовая спокойная позиция",icon:"🐶",duration:"5–7 минут",goal:"Научить собаку садиться по команде.",equipment:["Лакомство"],steps:["Материал урока будет добавлен вместе с вашей профессиональной методикой."],mistakes:["Не давите собаке на круп."],tip:"Поощряйте собаку в момент правильной посадки.",homework:"Пока не назначено.",badge:"Умею сидеть"},
+{id:5,title:"Команда «Лежать»",sub:"Учимся спокойно ложиться",icon:"🛏️",duration:"5–7 минут",goal:"Научить собаку ложиться по команде.",equipment:["Лакомство","Нескользкий пол"],steps:["Материал урока будет добавлен вместе с вашей профессиональной методикой."],mistakes:["Не тяните лапы собаки руками."],tip:"Тренируйтесь на поверхности, где собаке удобно лежать.",homework:"Пока не назначено.",badge:"Могу лежать"},
+{id:6,title:"Команда «Стоять»",sub:"Фиксируем положение стоя",icon:"🦮",duration:"5–7 минут",goal:"Научить собаку вставать и оставаться в положении стоя.",equipment:["Лакомство"],steps:["Материал урока будет добавлен вместе с вашей профессиональной методикой."],mistakes:["Не тяните собаку вверх за ошейник."],tip:"Отмечайте даже короткое правильное положение.",homework:"Пока не назначено.",badge:"Стою уверенно"},
+{id:7,title:"Команда «Рядом»",sub:"Идём спокойно возле хозяина",icon:"🚶",duration:"7–10 минут",goal:"Научить собаку двигаться рядом с хозяином.",equipment:["Поводок","Лакомство"],steps:["Материал урока будет добавлен вместе с вашей профессиональной методикой."],mistakes:["Не начинайте занятие в слишком шумном месте."],tip:"Сначала отрабатывайте всего несколько спокойных шагов.",homework:"Пока не назначено.",badge:"Иду рядом"},
+{id:8,title:"Команда «Место»",sub:"Учимся отдыхать на своём месте",icon:"🏠",duration:"5–10 минут",goal:"Научить собаку спокойно отправляться на своё место.",equipment:["Лежанка или коврик","Лакомство"],steps:["Материал урока будет добавлен вместе с вашей профессиональной методикой."],mistakes:["Не используйте место как наказание."],tip:"Место должно быть для собаки спокойным и приятным.",homework:"Пока не назначено.",badge:"Моё место"}
+];
+
+let profile = JSON.parse(localStorage.getItem("duodoggo.profile") || '{"name":"","breed":"","age":""}');
+let completed = new Set(JSON.parse(localStorage.getItem("duodoggo.completed") || "[]"));
+
+function boot(){
+  if(profile.name){ document.getElementById("welcome").hidden=true; document.getElementById("app").hidden=false; }
+  updateUI();
+}
+
+function openProfile(){
+  document.getElementById("welcome").hidden=true;
+  document.getElementById("app").hidden=false;
+  showScreen("profile");
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.screen===id));
+  scrollTo({top:0,behavior:"smooth"});
+}
+
+function saveProfile(){
+  profile={name:nameInput.value.trim(),breed:breedInput.value.trim(),age:ageInput.value.trim()};
+  if(!profile.name){alert("Введите кличку собаки");return}
+  localStorage.setItem("duodoggo.profile",JSON.stringify(profile));
+  updateUI(); showScreen("home");
+}
+
+function resetProgress(){
+  if(confirm("Сбросить весь прогресс?")){completed.clear();persist();updateUI();}
+}
+
+function persist(){localStorage.setItem("duodoggo.completed",JSON.stringify([...completed]));}
+
+function updateUI(){
+  dogNameHome.textContent=profile.name||"вашу собаку";
+  nameInput.value=profile.name||""; breedInput.value=profile.breed||""; ageInput.value=profile.age||"";
+  const pct=Math.round(completed.size/lessons.length*100);
+  progressBar.style.width=pct+"%"; progressText.textContent=pct+"%";
+  renderLessons(); renderBadges(); renderNext();
+}
+
+function renderLessons(){
+  lessonList.innerHTML=lessons.map(l=>`
+    <div class="card lesson-row" onclick="openLesson(${l.id})">
+      <div class="lesson-icon">${l.icon}</div>
+      <div><div class="title">${l.id}. ${l.title}</div><div class="sub">${l.sub}</div></div>
+      <div class="check">${completed.has(l.id)?"✅":"›"}</div>
+    </div>`).join("");
+}
+
+function renderBadges(){
+  badgeGrid.innerHTML=lessons.map(l=>`
+    <div class="card badge ${completed.has(l.id)?"":"lock"}">
+      <div><div class="icon">${completed.has(l.id)?"🏅":"🔒"}</div><b>${l.badge}</b><div class="sub">${l.title}</div></div>
+    </div>`).join("");
+}
+
+function renderNext(){
+  const l=lessons.find(x=>!completed.has(x.id))||lessons[0];
+  nextLessonCard.innerHTML=`<div class="lesson-row" onclick="openLesson(${l.id})"><div class="lesson-icon">${l.icon}</div><div><div class="title">${l.title}</div><div class="sub">${l.sub}</div><div class="pill">⏱ ${l.duration}</div></div><div class="check">›</div></div>`;
+}
+
+function openNextLesson(){ const l=lessons.find(x=>!completed.has(x.id))||lessons[0]; openLesson(l.id); }
+
+function openLesson(id){
+  const l=lessons.find(x=>x.id===id);
+  lessonContent.innerHTML=`
+    <div class="card">
+      <div style="font-size:52px">${l.icon}</div>
+      <h1>${l.title}</h1>
+      <p class="muted">${l.sub}</p>
+      <span class="pill">⏱ ${l.duration}</span>
+    </div>
+    <div class="card"><h2>🎯 Цель</h2><p>${l.goal}</p></div>
+    <div class="card"><h2>🦴 Что понадобится</h2><ul>${l.equipment.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div class="card"><h2>▶️ Как выполнять</h2><ol>${l.steps.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+    <div class="card"><h2>⚠️ Частые ошибки</h2><ul>${l.mistakes.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div class="tip"><h2>💡 Совет кинолога</h2><p>${l.tip}</p></div>
+    <div class="card"><h2>✅ Домашнее задание</h2><p>${l.homework}</p></div>
+    <button class="btn" style="margin-top:14px" onclick="toggleLesson(${l.id})">${completed.has(l.id)?"Урок выполнен ✅":"Я выполнил упражнение"}</button>`;
+  showScreen("lessonDetail");
+}
+
+function toggleLesson(id){
+  completed.has(id)?completed.delete(id):completed.add(id);
+  persist(); updateUI(); openLesson(id);
+}
+
+boot();
+</script>
+</body>
+</html>
